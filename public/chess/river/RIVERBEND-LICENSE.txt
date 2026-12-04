@@ -1,0 +1,11 @@
+Riverbend Water Animation Prototype 0.1
+
+The owner of this commissioned project may modify, publish, sell, and distribute
+these original assets and the included preview code as their own product.
+
+For end users of a distributed asset pack:
+You may use and modify these assets in commercial and non-commercial games,
+videos and other finished works. Attribution is optional. Do not resell or
+redistribute the raw assets as a competing asset pack.
+
+This is a prototype provided as-is. No third-party source images are included.

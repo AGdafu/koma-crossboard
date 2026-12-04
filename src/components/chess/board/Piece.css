@@ -1,0 +1,32 @@
+.piece {
+  position: relative;
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+.piece--chess {
+  filter: drop-shadow(0 1px 1px #fff7) drop-shadow(1px 2px 1px #301f145e);
+}
+.piece--wooden {
+  filter: drop-shadow(1px 2px 1px #38211170);
+}
+.sq .piece--wooden {
+  width: 98%;
+  height: 98%;
+}
+.piece--ink {
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 1px 1px #38211160);
+}
+.piece--ink::before {
+  content: "";
+  position: absolute;
+  inset: -3%;
+  clip-path: polygon(50% 0, 90% 15%, 100% 100%, 0 100%, 10% 15%);
+  background: linear-gradient(145deg, #f5e5c7, #dbc197);
+}
+.piece--ink[data-flipped="true"]::before { transform: rotate(180deg); }
+.piece--ink img { position: relative; width: 100%; height: 100%; object-fit: contain; }

@@ -1,0 +1,35 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import worker from "../dist/server/index.js";
+import { localDB } from "./local-db.mjs";
+test("two seats, rejoin, both consent outcomes and old replies",async()=>{
+ const DB=localDB(), host=crypto.randomUUID(),guest=crypto.randomUUID(),third=crypto.randomUUID();
+ const call=async(token,path,body)=>{
+  const response=await worker.fetch(new Request("https://board.test/api/rooms"+path,{method:body?"POST":"GET",headers:{Authorization:"Bearer "+token},body:body?JSON.stringify(body):undefined}),{DB});
+  return {status:response.status,...await response.json()};
+ };
+ const {id}=await call(host,"",{});const path="/"+id;
+ assert.equal((await call(host,path)).side,"shogi");
+ assert.equal((await call(guest,path)).side,null);
+ let r=await call(guest,path,{type:"join"});assert.equal(r.side,"chess");assert.equal(r.state.turn,"shogi");
+ assert.equal((await call(third,path,{type:"join"})).status,409);
+ const cmd=(who,type,extra={})=>call(who,path,{type,revision:r.revision,...extra});
+ assert.equal((await cmd(guest,"move",{})).status,409);
+ const step=(from,to)=>({type:"move",from:{file:0,rank:from},to:{file:0,rank:to}});
+ r=await cmd(host,"move",{action:step(2,3)});assert.equal(r.moves.length,1);
+ const afterFirst=r.state;
+ r=await cmd(host,"undo");assert.equal(r.offer.target,0);
+ assert.equal((await cmd(host,"accept")).status,403);
+ assert.equal((await cmd(guest,"move",{action:step(7,6)})).status,409);
+ r=await cmd(guest,"decline");assert.deepEqual(r.state,afterFirst);
+ r=await cmd(guest,"move",{action:step(7,6)});assert.equal(r.moves.length,2);
+ r=await cmd(host,"undo");const requestedRev=r.revision;
+ r=await cmd(guest,"accept");assert.equal(r.moves.length,0);assert.equal(r.state.turn,"shogi");assert.deepEqual(r.state.hands,{chess:[],shogi:[]});
+ assert.equal((await call(guest,path,{type:"accept",revision:requestedRev})).status,409);
+ r=await cmd(guest,"draw");r=await cmd(guest,"cancel");assert.equal(r.offer,null);
+ r=await cmd(guest,"draw");r=await cmd(host,"decline");assert.equal(r.state.result,undefined);
+ r=await cmd(host,"draw");assert.equal((await cmd(host,"accept")).status,403);
+ r=await cmd(guest,"accept");assert.equal(r.state.result.kind,"draw");
+ assert.equal((await cmd(host,"move",{action:step(2,3)})).status,409);
+ assert.deepEqual((await call(host,path)).state,r.state);assert.equal((await call(guest,path)).revision,r.revision);
+});

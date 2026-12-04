@@ -1,0 +1,16 @@
+.gameview {
+  display: flex;
+  gap: 22px;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  padding: 68px 18px 32px;
+  background: radial-gradient(ellipse at 44% 12%, rgba(136,109,69,.13), transparent 52%), radial-gradient(ellipse at 80% 85%, rgba(40,79,60,.14), transparent 48%), #111512;
+}
+.gameview__main { flex: 0 1 auto; min-width: 0; }
+
+/* 窄屏:棋谱面板移到棋盘下方 */
+@media (max-width: 760px) {
+  .gameview { flex-direction: column; align-items: center; padding-top: 66px; }
+}
